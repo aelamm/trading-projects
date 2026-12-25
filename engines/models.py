@@ -1,4 +1,3 @@
-"""Research-grade educational models. All price paths/data are synthetic, not market quotes."""
 from dataclasses import dataclass
 import numpy as np
 import pandas as pd
@@ -261,7 +260,7 @@ def callable_bond(curve=None,coupon=5.,maturity=10.,call_at=5.,sigma_r=.012,freq
     exercise=None
     for n in range(steps-1,-1,-1):
         continuation=np.exp(-rates[n]*dt)*.5*(values[:-1]+values[1:])
-        if n==call_step:
+        if n>=call_step:
             exercise=continuation>100
             values=cf+np.minimum(100.,continuation)
         elif n>0:values=cf+continuation
