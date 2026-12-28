@@ -16,7 +16,8 @@ concurrency:
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+
     steps:
       - name: Install browser
         run: |
@@ -31,3 +32,65 @@ jobs:
           from playwright.async_api import async_playwright
 
           APPS = [
+              "URL_COMMODITY_EXOTICS",
+              "URL_CALLABLE_BOND",
+              "URL_EQUITY_BARRIER",
+          ]
+
+          async def main():
+              failed = []
+
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch(headless=True)
+
+                  for url in APPS:
+                      page = await browser.new_page()
+
+                      try:
+                          print(f"Checking {url}")
+
+                          await page.goto(
+                              url,
+                              wait_until="domcontentloaded",
+                              timeout=45000
+                          )
+
+                          wake_button = page.get_by_role(
+                              "button",
+                              name=re.compile("get this app back up", re.I)
+                          )
+
+                          app = page.locator(
+                              '[data-testid="stAppViewContainer"]'
+                          )
+
+                          await wake_button.or_(app).first.wait_for(
+                              state="visible",
+                              timeout=60000
+                          )
+
+                          if await wake_button.is_visible():
+                              await wake_button.click()
+                              print("Waking up application...")
+
+                          await app.wait_for(
+                              state="visible",
+                              timeout=120000
+                          )
+
+                          print(f"SUCCESS: {url}")
+
+                      except Exception as error:
+                          print(f"FAILED: {url} - {error}")
+                          failed.append(url)
+
+                      finally:
+                          await page.close()
+
+                  await browser.close()
+
+              if failed:
+                  raise RuntimeError(f"Failed applications: {failed}")
+
+          asyncio.run(main())
+          PY
