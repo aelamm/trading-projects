@@ -32,9 +32,9 @@ jobs:
           from playwright.async_api import async_playwright
 
           APPS = [
-              "URL_COMMODITY_EXOTICS",
-              "URL_CALLABLE_BOND",
-              "URL_EQUITY_BARRIER",
+              "https://exoticbook.streamlit.app/",
+              "https://callablebond.streamlit.app/",
+              "https://barrieroption.streamlit.app/",
           ]
 
           async def main():
